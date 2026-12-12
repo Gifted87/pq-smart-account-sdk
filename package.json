@@ -1,0 +1,40 @@
+{
+  "name": "@pq-aa/sdk",
+  "version": "0.1.0",
+  "description": "Post-Quantum Smart Account SDK supporting EIP-8141 Frame Transactions and ERC-4337",
+  "main": "dist/sdk/index.js",
+  "types": "dist/sdk/index.d.ts",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "test:sdk": "npx ts-node test/sdk.test.ts",
+    "benchmark": "npx hardhat run scripts/benchmark.ts",
+    "deploy": "npx hardhat run scripts/deploy.ts",
+    "quickstart": "npx hardhat run examples/quickstart.ts",
+    "package:release": "node scripts/package-release.mjs",
+    "build": "tsc"
+  },
+  "keywords": [
+    "post-quantum",
+    "account-abstraction",
+    "eip-8141",
+    "erc-4337",
+    "leanSPHINCS",
+    "ethereum"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@types/chai": "^4.3.11",
+    "@types/mocha": "^10.0.6",
+    "@types/node": "^22.0.0",
+    "chai": "^4.4.1",
+    "hardhat": "^2.22.18",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.7.1",
+    "ethers": "^6.13.5"
+  }
+}
