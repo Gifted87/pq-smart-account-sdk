@@ -105,7 +105,7 @@ export class FrameTransactionBuilder {
   async buildSigned(
     signer: PQSigner,
     scope: number = 2, // 2 = execution + payment
-    verifyGasLimit: bigint = 1_500_000n
+    verifyGasLimit?: bigint
   ): Promise<{
     tx: EIP8141FrameTransaction;
     rawTx: string;
@@ -114,6 +114,13 @@ export class FrameTransactionBuilder {
     rawSignature: Uint8Array;
     execFrames: Frame[];
   }> {
+    const defaultVerifyGasByScheme: Record<PQSigner["scheme"], bigint> = {
+      "lean-sphincs": 1_200_000n,
+      lattice: 6_500_000n, // Pure Solidity N=256 NTT (~5.81M gas); override when precompile is active
+      hybrid: 1_300_000n,
+    };
+    const resolvedVerifyGasLimit = verifyGasLimit ?? defaultVerifyGasByScheme[signer.scheme];
+
     const txDigest = this.computeTxDigest();
     const rawSignature = await signer.sign(ethers.getBytes(txDigest));
     const compressedSignature = compressSignature(rawSignature);
@@ -130,7 +137,7 @@ export class FrameTransactionBuilder {
     const verifyFrame: Frame = {
       mode: FrameMode.VERIFY,
       target: this.sender,
-      gasLimit: verifyGasLimit,
+      gasLimit: resolvedVerifyGasLimit,
       data: verifyCalldata,
     };
 

@@ -31,6 +31,8 @@ export class UserOpBuilder {
     initCode?: string;
     paymasterAndData?: string;
     callGasLimit?: bigint;
+    verificationGasLimit?: bigint;
+    preVerificationGas?: bigint;
   }): Promise<{
     userOp: PackedUserOperation;
     userOpHash: string;
@@ -40,29 +42,40 @@ export class UserOpBuilder {
   }> {
     const verificationGasByScheme: Record<PQSigner["scheme"], bigint> = {
       "lean-sphincs": 1_200_000n,
-      lattice: 1_200_000n,
+      lattice: 6_500_000n, // Pure Solidity N=256 NTT (~5.81M gas); override when precompile is active
       hybrid: 1_300_000n,
     };
 
-    const verificationGasLimit = verificationGasByScheme[params.signer.scheme];
+    const maxCompressedBytesByScheme: Record<PQSigner["scheme"], bigint> = {
+      "lean-sphincs": 5569n,
+      lattice: 1057n,
+      hybrid: 5634n,
+    };
+
+    const verificationGasLimit =
+      params.verificationGasLimit ?? verificationGasByScheme[params.signer.scheme];
     const callGasLimit = params.callGasLimit ?? 250_000n;
     const initCode = params.initCode ?? "0x";
     const paymasterAndData = params.paymasterAndData ?? "0x";
 
-    const partial: PackedUserOperation = {
+    // Compute preVerificationGas BEFORE hashing so userOpHash matches the final UserOp
+    const worstCaseCalldataGas = maxCompressedBytesByScheme[params.signer.scheme] * 16n;
+    const preVerificationGas = params.preVerificationGas ?? 21_000n + worstCaseCalldataGas;
+
+    const unsignedOp: PackedUserOperation = {
       sender: params.sender,
       nonce: params.nonce,
       initCode,
       callData: params.callData,
       accountGasLimits: packGasLimits(verificationGasLimit, callGasLimit),
-      preVerificationGas: 60_000n,
+      preVerificationGas,
       gasFees: packGasLimits(1_000_000_000n, 20_000_000_000n),
       paymasterAndData,
       signature: "0x",
     };
 
     const userOpHash = UserOpBuilder.computeUserOpHash(
-      partial,
+      unsignedOp,
       params.entryPoint,
       params.chainId
     );
@@ -72,8 +85,7 @@ export class UserOpBuilder {
     const calldataGas = estimateCalldataGas(compressedSig);
 
     const userOp: PackedUserOperation = {
-      ...partial,
-      preVerificationGas: 21_000n + calldataGas,
+      ...unsignedOp,
       signature: ethers.hexlify(compressedSig),
     };
 

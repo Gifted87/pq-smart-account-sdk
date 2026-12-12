@@ -178,7 +178,7 @@ A 2-of-2 composite verifier requiring **both** a valid `secp256k1` ECDSA signatu
 
 2. **ERC-4337 (`validateUserOp`) & ERC-1271 (`isValidSignature`)**
    - Implements `IAccount.validateUserOp` for `PackedUserOperation` (ERC-4337 v0.7) and `IERC1271.isValidSignature` (`0x1626ba7e` on valid, `0xffffffff` on invalid).
-   - `UserOpBuilder` automatically selects PQ-appropriate `verificationGasLimit` values (`900,000` for `lean-sphincs`, `650,000` for `lattice`, `950,000` for `hybrid`) and computes `preVerificationGas` from the compressed signature's calldata gas.
+   - `UserOpBuilder` automatically selects PQ-appropriate `verificationGasLimit` values (`1,200,000` for `lean-sphincs`, `6,500,000` for pure Solidity `lattice` NTT, `1,300,000` for `hybrid`) and computes `preVerificationGas` prior to hashing `userOpHash`.
 
 ---
 

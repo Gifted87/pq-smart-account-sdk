@@ -5,6 +5,7 @@ import {
   LeanSPHINCSSigner,
   LatticeSigner,
   HybridSigner,
+  UserOpBuilder,
   compressSignature,
   decompressSignature,
 } from "../sdk";
@@ -195,6 +196,9 @@ describe("Post-Quantum Smart Account SDK", function () {
         target: recipient.address,
         value: ethers.parseEther("0.1"),
       });
+
+      // Ensure recomputed ERC-4337 EntryPoint hash matches signed userOpHash
+      expect(UserOpBuilder.computeUserOpHash(userOp, simAddr, network.chainId)).to.equal(userOpHash);
 
       const balBefore = await ethers.provider.getBalance(recipient.address);
       await sim.handleUserOp(userOp, userOpHash);
